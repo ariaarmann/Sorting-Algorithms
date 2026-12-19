@@ -5,7 +5,7 @@ double *array_get(void);
 
 double *Selection_sort(double *array, int size);
 double *Bubble_sort(double *array, int size);
-double *Insertation_sort(double *array , int size);
+double *Insertation_sort(double *array, int size);
 double *Merge_sort(double *array);
 double *Quick_sort(double *array);
 
@@ -23,7 +23,7 @@ int main()
     }
     free(Array);
 
-    double *sort = Bubble_sort(work_array, size);
+    double *sort = Insertation_sort(work_array, size);
 
     for (int j = 0; j < size; j++)
     {
@@ -82,13 +82,37 @@ double *Bubble_sort(double *array, int size)
     return array;
 }
 
-
-
-double *Insertation_sort(double *array , int size)
+double *Insertation_sort(double *array, int size)
 {
-
-
-
+    for (int i = 1; (i < size); i++)
+    {
+        int flag = 0;
+        if (array[i] > array[i - 1])
+            continue;
+        for (int k = i - 1; k >= 0; k--)
+        {
+            if (array[k] <= array[i])
+            {
+                double tmp = array[i];
+                for (int l = i - 1; l >= k + 1; l--)
+                {
+                    array[l + 1] = array[l];
+                }
+                array[k + 1] = tmp;
+                flag = 1;
+                break;
+            }
+        }
+        if(flag == 0)
+        {
+            double temp = array[i];
+            for (int l = i - 1; l >= 0; l--)
+            {
+                array[l + 1] = array[l];
+            }
+            array[0] = temp;
+        }
+    }
 
     return array;
 }
