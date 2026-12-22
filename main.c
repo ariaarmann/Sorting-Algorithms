@@ -8,7 +8,8 @@ double *Bubble_sort(double *array, int size);
 double *Insertation_sort(double *array, int size);
 double *Merge_sort_divide(double *array, int start, int end);
 double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_2);
-double *Quick_sort(double *array);
+double *Quick_sort(double *array, int start, int end);
+int Quick_sort_partition(double *array, int size);
 
 int main()
 {
@@ -24,7 +25,7 @@ int main()
     }
     free(Array);
 
-    double *sort = Merge_sort_divide(work_array, 0, size-1);
+    double *sort = Quick_sort(work_array, 0, size - 1);
     for (int j = 0; j < size; j++)
     {
         printf("%lf ", sort[j]);
@@ -131,7 +132,7 @@ double *Merge_sort_divide(double *array, int start, int end)
         return _array;
     }
 
-    double *pt1 = Merge_sort_divide(array, start,(middle));
+    double *pt1 = Merge_sort_divide(array, start, (middle));
     if (pt1 == NULL)
     {
         return NULL;
@@ -144,7 +145,7 @@ double *Merge_sort_divide(double *array, int start, int end)
         return NULL;
     }
     double *merged = Merge_sort_merge(pt1, pt2, middle - start + 1, end - middle);
-    if(merged == NULL)
+    if (merged == NULL)
     {
         free(pt1);
         free(pt2);
@@ -159,7 +160,7 @@ double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_
 {
     int merged_size = size_1 + size_2;
     double *help_array = malloc(merged_size * sizeof(double));
-    if(help_array == NULL)
+    if (help_array == NULL)
         return NULL;
     int i = 0, j = 0;
     while (i + j < merged_size)
@@ -188,4 +189,56 @@ double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_
         }
     }
     return help_array;
+}
+double *Quick_sort(double *array, int start, int end)
+{
+    if (start >= end)
+    {
+        double *_array = malloc(1 * sizeof(double));
+        if (_array == NULL)
+            return NULL;
+        _array[0] = array[start];
+        return _array;
+    }
+    int pivot_index = Quick_sort_partition(array + start, end - start + 1);
+    pivot_index += start;
+    Quick_sort(array, start, pivot_index - 1);
+    Quick_sort(array, pivot_index + 1, end);
+    return array;
+}
+
+int Quick_sort_partition(double *array, int size)
+{
+    if (array == NULL || size <= 0)
+        return 0;
+    int pivot_index = size / 2;
+    double pivot = array[pivot_index];
+    for (int i = 0; i < size; i++)
+    {
+        if ((i < pivot_index) && (array[i] > pivot))
+        {
+            double tmp = array[i];
+            for (int j = i; j < pivot_index; j++)
+            {
+                array[j] = array[j + 1];
+            }
+            array[pivot_index] = tmp;
+            pivot_index -= 1;
+            i--;
+            continue;
+        }
+        if ((i > pivot_index) && (array[i] < pivot))
+        {
+
+            double tmp = array[i];
+            for (int j = i; j > pivot_index; j--)
+            {
+                array[j] = array[j - 1];
+            }
+            array[pivot_index] = tmp;
+            pivot_index += 1;
+        }
+    }
+
+    return pivot_index;
 }
