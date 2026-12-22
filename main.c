@@ -1,16 +1,21 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <windows.h>
 // prototypes
 double *array_get(void);
+double time_laps(double *(*sorting_algorithm_name)(double *, int), double *array, int size);
+double *copy_array(double *array, int size);
 
 double *Selection_sort(double *array, int size);
 double *Bubble_sort(double *array, int size);
 double *Insertation_sort(double *array, int size);
 double *Merge_sort_divide(double *array, int start, int end);
-double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_2);
+double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_2); // its never called directrly.
 double *Quick_sort(double *array, int start, int end);
-int Quick_sort_partition(double *array, int size);
+int Quick_sort_partition(double *array, int size);        // its never called directly.
 
+double *Merge_sort_func_wrapper(double *array, int size); // wraps the func to maintan the 2 arguments system.
+double *Quick_sort_func_wrapper(double *array, int size);
 int main()
 {
     double test_array[] = {7, 6, 5, 4, 3, 2, 1};
@@ -25,11 +30,21 @@ int main()
     }
     free(Array);
 
-    double *sort = Quick_sort(work_array, 0, size - 1);
-    for (int j = 0; j < size; j++)
-    {
-        printf("%lf ", sort[j]);
-    }
+    double *selection_copy = copy_array(work_array , size);
+    double *Bubble_copy = copy_array(work_array , size);
+    double *Insertation_copy = copy_array(work_array , size);
+    double *merge_copy = copy_array(work_array , size);
+    double *quick_copy = copy_array(work_array , size);
+    printf("Selection  sort = %lf\n" , time_laps(Selection_sort , selection_copy , size));
+    printf("Bubble     sort = %lf\n" , time_laps(Bubble_sort , Bubble_copy , size));
+    printf("Insertaion sort = %lf\n" , time_laps(Insertation_sort, Insertation_copy , size));
+    printf("Merge      sort = %lf\n" , time_laps(Merge_sort_func_wrapper , merge_copy , size));
+    printf("Quick      sort = %lf\n" , time_laps(Quick_sort_func_wrapper , quick_copy , size));
+    // double *sort = Insertation_sort(work_array, size );
+    // for (int j = 0; j < size; j++)
+    // {
+    //     printf("%lf ", sort[j]);
+    // }
 
     return 0;
 }
@@ -37,9 +52,9 @@ int main()
 double *array_get(void)
 {
     printf("Enter your array (Elements should be seperated by SPACE):\n");
+    printf("Enter (0.001+Enter) when your elements finished.\n");
     double num = 0;
-    double *array = malloc(1000 * sizeof(double));
-    // double array[1000];
+    double *array = malloc(100000 * sizeof(double));
     int i = 1;
     while (scanf("%lf", &num) == 1 && num != 0.001)
     {
@@ -49,6 +64,35 @@ double *array_get(void)
     array[0] = i - 1;
     return array;
 }
+double *copy_array(double *array, int size)
+{
+    double *copy = malloc(size * sizeof(double));
+
+    if (copy == NULL)
+        return NULL;
+
+    for (int i = 0; i < size; i++)
+        copy[i] = array[i];
+
+    return copy;
+}
+
+
+double time_laps(double *(*sorting_algorithm_name)(double *, int), double *array, int size)
+{
+    LARGE_INTEGER start, end, frequency;
+    QueryPerformanceFrequency(&frequency);
+
+    QueryPerformanceCounter(&start);
+
+    sorting_algorithm_name(array, size);
+
+    QueryPerformanceCounter(&end);
+    double time_elapsed = (double)(end.QuadPart - start.QuadPart) / frequency.QuadPart;
+    return time_elapsed;
+}
+
+
 
 double *Selection_sort(double *array, int size)
 {
@@ -66,24 +110,30 @@ double *Selection_sort(double *array, int size)
     }
     return array;
 }
-
 double *Bubble_sort(double *array, int size)
 {
-    for (int i = 0; i < size; i++)
+    for (int i = 0; i < size - 1; i++)
     {
-        for (int j = i; j < size; j++)
+        int swapped = 0;
+
+        for (int j = 0; j < size - i - 1; j++)
         {
-            double lowest = array[i];
-            if (array[j] < lowest)
+            if (array[j] > array[j + 1])
             {
-                array[i] = array[j];
-                array[j] = lowest;
+                double temp = array[j];
+                array[j] = array[j + 1];
+                array[j + 1] = temp;
+
+                swapped = 1;
             }
         }
+
+        if (swapped == 0)
+            break;
     }
+
     return array;
 }
-
 double *Insertation_sort(double *array, int size)
 {
     for (int i = 1; (i < size); i++)
@@ -190,6 +240,10 @@ double *Merge_sort_merge(double *array_1, double *array_2, int size_1, int size_
     }
     return help_array;
 }
+double *Merge_sort_func_wrapper(double *array, int size)
+{
+    return Merge_sort_divide(array, 0, size - 1);
+}
 double *Quick_sort(double *array, int start, int end)
 {
     if (start >= end)
@@ -241,4 +295,8 @@ int Quick_sort_partition(double *array, int size)
     }
 
     return pivot_index;
+}
+double *Quick_sort_func_wrapper(double *array, int size)
+{
+    return Quick_sort(array, 0, size - 1);
 }
